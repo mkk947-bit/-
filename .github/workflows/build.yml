@@ -26,16 +26,16 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython==0.29.33
 
-      - name: Build APK with Buildozer Action
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          command: buildozer android debug
-          buildozer_version: stable
-          repository_root: .
+      - name: Initialize and Build APK
+        run: |
+          buildozer init
+          sed -i 's/title = My Application/title = Energy Release/g' buildozer.spec
+          sed -i 's/package.name = myapp/package.name = energyrelease/g' buildozer.spec
+          sed -i 's/requirements = python3,kivy/requirements = python3,kivy==2.2.1/g' buildozer.spec
+          yes | buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Energy-Release-APK
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
